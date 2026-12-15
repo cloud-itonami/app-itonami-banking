@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-banking-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiBanking",
+  "ontologySha256": "c8e0c4dee60ab4fd7a74b8c780e33a970ca2f7c91c848c882a7c69b7e73b914f",
+  "ontologyMetadataSha256": "a579db154eb1e705556f5a90d815dfd100e93e10c7def0a7d032695315902eca",
+  "sdkTreeSha256": "8bafdd5797bec3dbe3ae2413a5af2e4875ab4de76e3ccdd29fe52d84b951cbde",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "da0987f80d9c5c177625a9be3b33ba4d82a9a09dbded8d2bc58c3bd22f8ee6cb"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5a700f388addd0d4525185f2161a8d36918ecb10b3f34cc903e83431aa83ff65"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "c93e73b8e26951bfa83d096f948d231152d3e10f92a32612cde5860c55b8aef4"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateOpenBankingPayment.ts",
+      "sha256": "2c253ed402c81d62880110edd25fe5f4f7a5c06a3403179b41c49ccef5c17e1e"
+    },
+    {
+      "path": "sdk/ontology/actions/openBankingAccount.ts",
+      "sha256": "0d56024db4163142106f2c701215c454a088d3285ba3fed98d38ac6ba354816e"
+    },
+    {
+      "path": "sdk/ontology/actions/recordBalancedPosting.ts",
+      "sha256": "4bd7e04d08491efdffd54a2c64d376f16880f2c57d74eb19e03df1744593341a"
+    },
+    {
+      "path": "sdk/ontology/actions/registerClearingParticipant.ts",
+      "sha256": "8eb441353fdebd7727abed6474ed2d381245c2ebc6e56f275d86ffa3c1223eb2"
+    },
+    {
+      "path": "sdk/ontology/actions/settleClearingBatch.ts",
+      "sha256": "e273dfb4924dca3abe7179b26f90e1a11d2da38ba2c23c3c266b03e092359277"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "5f69aebce46f3aa9937993124ca11ebed1aeb2575c341c1dc748dfe3109b1a73"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "4a4a46b9b494d93f26d438811987283cb506bafb491ef8a83ecde00ca766f92d"
+    },
+    {
+      "path": "sdk/ontology/objects/AccountInformationRequest.ts",
+      "sha256": "0b110414be1a50592bfb3d5fc3c26814f31e427b914163d2ac4275869b84d61e"
+    },
+    {
+      "path": "sdk/ontology/objects/BankingAccount.ts",
+      "sha256": "35fc142dcaa045416ef99da29286c1f2c3c21db52488fddc316e5a8a13b03aa1"
+    },
+    {
+      "path": "sdk/ontology/objects/ClearingBatch.ts",
+      "sha256": "be75377c3ff614ed39c5470a74c2f91cd1b33babd2a748d72d2c0e540718e351"
+    },
+    {
+      "path": "sdk/ontology/objects/ClearingParticipant.ts",
+      "sha256": "53a414dec35930b1e51ab9dcaece6811303b509221234b67884e5845013f2c82"
+    },
+    {
+      "path": "sdk/ontology/objects/LedgerPosting.ts",
+      "sha256": "ee331a17832b666584ddccab963675042af5af8d0fa0e0cc2b75a838bdf24818"
+    },
+    {
+      "path": "sdk/ontology/objects/PaymentInitiation.ts",
+      "sha256": "939cbe70da3f130292aea7f04c490ab4e232fb12bbc53e3d65920f0fc9fbe293"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

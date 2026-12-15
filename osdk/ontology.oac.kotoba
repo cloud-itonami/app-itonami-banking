@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-banking
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamibanking.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-banking")
+  (:iri-base "https://itonami.cloud/ns/itonami-banking#")
+
+  (class :itonami-banking/BankingAccount
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-banking/DomainGovernedArtifact])
+    (:primary-key :itonami-banking/entityId)
+    (:required [:itonami-banking/entityId :itonami-banking/iban :itonami-banking/currencyCode :itonami-banking/balanceMinorUnits :itonami-banking/accountType :itonami-banking/openedAt])
+    (:invariant "Every BankingAccount.iban must pass mod-97 checksum validation before the account is considered valid.")
+    (:meaning "Validates ISO 13616 IBAN strings using mod-97 checksum algorithm."))
+
+  (class :itonami-banking/LedgerPosting
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-banking/DomainGovernedArtifact])
+    (:primary-key :itonami-banking/entityId)
+    (:required [:itonami-banking/entityId :itonami-banking/postingDirection :itonami-banking/amountMinorUnits :itonami-banking/currencyCode :itonami-banking/postedAt :itonami-banking/balanced])
+    (:invariant "For every journal entry, the sum of debit postings must equal the sum of credit postings in the same currency.")
+    (:meaning "Enforces balanced-posting invariant across all LedgerPosting records within a journal entry."))
+
+  (class :itonami-banking/ClearingBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-banking/DomainGovernedArtifact])
+    (:primary-key :itonami-banking/entityId)
+    (:required [:itonami-banking/entityId :itonami-banking/batchReference :itonami-banking/totalAmountMinorUnits :itonami-banking/currencyCode :itonami-banking/settled])
+    (:invariant "A ClearingBatch cannot be marked settled unless all associated LedgerPostings are posted and balanced.")
+    (:meaning "Manages the lifecycle of a ClearingBatch from creation through settlement."))
+
+  (class :itonami-banking/PaymentInitiation
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-banking/DomainGovernedArtifact])
+    (:primary-key :itonami-banking/entityId)
+    (:required [:itonami-banking/entityId :itonami-banking/debtorIban :itonami-banking/creditorIban :itonami-banking/amountMinorUnits :itonami-banking/currencyCode :itonami-banking/remittanceReference :itonami-banking/initiatedAt])
+    (:invariant "All PaymentInitiation and AccountInformationRequest records must contain valid IBANs for both debtor and creditor accounts.")
+    (:meaning "Constructs PSD2/XS2A payment-initiation and account-information request/response shapes without network or I/O."))
+
+  (class :itonami-banking/AccountInformationRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-banking/DomainGovernedArtifact])
+    (:primary-key :itonami-banking/entityId)
+    (:required [:itonami-banking/entityId :itonami-banking/targetIban :itonami-banking/requestedAt :itonami-banking/responseReceived])
+    (:invariant "All amount fields across objectTypes must be integers representing minor currency units, never fractional values.")
+    (:meaning "Represents monetary amounts as plain integers in the smallest unit of the account currency, avoiding BigDecimal dependency."))
+
+  (class :itonami-banking/ClearingParticipant
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-banking/DomainGovernedArtifact])
+    (:primary-key :itonami-banking/entityId)
+    (:required [:itonami-banking/entityId :itonami-banking/participantId :itonami-banking/participantName :itonami-banking/active :itonami-banking/registeredAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A banking actor (e.g. cloud-itonami-6419 or cloud-itonami-isic-6493) that participates in clearing and settlement."))
+
+  (relation :itonami-banking/accountLedgerPostings
+    (:from :itonami-banking/BankingAccount)
+    (:to :itonami-banking/LedgerPosting)
+    (:foreign-key :itonami-banking/entityId))
+
+  (relation :itonami-banking/ledgerPostingsClearingBatch
+    (:from :itonami-banking/LedgerPosting)
+    (:to :itonami-banking/ClearingBatch)
+    (:foreign-key :itonami-banking/entityId))
+
+  (relation :itonami-banking/paymentInitiationAccount
+    (:from :itonami-banking/PaymentInitiation)
+    (:to :itonami-banking/BankingAccount)
+    (:foreign-key :itonami-banking/entityId))
+
+  (relation :itonami-banking/accountInformationRequestAccount
+    (:from :itonami-banking/AccountInformationRequest)
+    (:to :itonami-banking/BankingAccount)
+    (:foreign-key :itonami-banking/entityId))
+
+  (relation :itonami-banking/clearingParticipantBatch
+    (:from :itonami-banking/ClearingParticipant)
+    (:to :itonami-banking/ClearingBatch)
+    (:foreign-key :itonami-banking/entityId))
+
+  (action :itonami-banking/open-banking-account
+    (:target :itonami-banking/BankingAccount)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new banking account with IBAN mod-97 checksum validation and initial balance in minor currency units."))
+
+  (action :itonami-banking/record-balanced-posting
+    (:target :itonami-banking/LedgerPosting)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a debit or credit posting and validates that the journal entry is balanced."))
+
+  (action :itonami-banking/initiate-open-banking-payment
+    (:target :itonami-banking/PaymentInitiation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Constructs an Open Banking (PSD2/XS2A) payment-initiation request between debtor and creditor IBANs."))
+
+  (action :itonami-banking/settle-clearing-batch
+    (:target :itonami-banking/ClearingBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a clearing batch as settled and finalizes the settlement contract."))
+
+  (action :itonami-banking/register-clearing-participant
+    (:target :itonami-banking/ClearingParticipant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new banking actor as a clearing participant for settlement."))
+
+)
