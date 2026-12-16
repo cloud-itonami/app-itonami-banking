@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-banking
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.bankingcore.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-banking")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7639)
+    (:md/sha256 "b4dc210c719778e888496e53a2c30f3824eeb7e4ac40ab267f81c031a624e04d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/adr/0001-open-banking-api-layer.md")
+    (:md/role :adr)
+    (:md/bytes 8811)
+    (:md/sha256 "0909da905614414ca975f00497f9809461b5608816c4e8be14f90dbb059fedc8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1035)
+    (:md/sha256 "b267a540338ae5ef06bef514334daab40a64d4115f952b9c4b9dafcf9170bff3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "hermes/profiles/kinyu/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2582)
+    (:md/sha256 "5a474e8d1a5ae02b2948fb2539ca685e6dbab68480ff49e0f30092358deb79f8"))
+
+)

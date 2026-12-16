@@ -3,6 +3,7 @@ export {
   openBankingAccount,
   recordBalancedPosting,
   registerClearingParticipant,
+  requestAccountInformation,
   settleClearingBatch,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -15,7 +16,9 @@ export {
   BankingAccount,
   ClearingBatch,
   ClearingParticipant,
+  RepositoryAnchor,
   LedgerPosting,
+  SekaiShushuDomain,
   PaymentInitiation,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

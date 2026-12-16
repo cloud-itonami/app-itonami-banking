@@ -2,7 +2,7 @@
   "actionTypes": {
     "initiate-open-banking-payment": {
       "apiName": "initiate-open-banking-payment",
-      "description": "Constructs an Open Banking (PSD2/XS2A) payment-initiation request between debtor and creditor IBANs.",
+      "description": "Initiates an Open Banking (PSD2/XS2A) payment with payer/payee IBAN validation and execution mode selection.",
       "displayName": "Initiate Open Banking Payment",
       "operations": [
         {
@@ -20,21 +20,21 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "creditorIban": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CreditorIban",
           "required": true,
           "typeClasses": []
         },
@@ -45,15 +45,6 @@
           "description": "",
           "displayName": "CurrencyCode",
           "required": false,
-          "typeClasses": []
-        },
-        "debtorIban": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DebtorIban",
-          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -145,12 +136,39 @@
           "required": false,
           "typeClasses": []
         },
-        "remittanceReference": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RemittanceReference",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payeeIban": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayeeIban",
+          "required": true,
+          "typeClasses": []
+        },
+        "payerIban": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayerIban",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -178,7 +196,7 @@
     },
     "open-banking-account": {
       "apiName": "open-banking-account",
-      "description": "Opens a new banking account with IBAN mod-97 checksum validation and initial balance in minor currency units.",
+      "description": "Opens a new banking account with IBAN mod-97 checksum validation and initial currency denomination.",
       "displayName": "Open Banking Account",
       "operations": [
         {
@@ -187,12 +205,12 @@
         }
       ],
       "parameters": {
-        "accountType": {
+        "accountStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccountType",
+          "displayName": "AccountStatus",
           "required": false,
           "typeClasses": []
         },
@@ -203,6 +221,15 @@
           "description": "",
           "displayName": "BalanceMinorUnits",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -312,12 +339,30 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "openedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "OpenedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -345,7 +390,7 @@
     },
     "record-balanced-posting": {
       "apiName": "record-balanced-posting",
-      "description": "Records a debit or credit posting and validates that the journal entry is balanced.",
+      "description": "Records a double-entry ledger posting with SHA-256 validation digest binding balanced-posting verification.",
       "displayName": "Record Balanced Posting",
       "operations": [
         {
@@ -363,12 +408,12 @@
           "required": true,
           "typeClasses": []
         },
-        "balanced": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Balanced",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -470,6 +515,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "postedAt": {
           "dataType": {
             "type": "timestamp"
@@ -486,6 +540,15 @@
           "description": "",
           "displayName": "PostingDirection",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +575,7 @@
     },
     "register-clearing-participant": {
       "apiName": "register-clearing-participant",
-      "description": "Registers a new banking actor as a clearing participant for settlement.",
+      "description": "Registers a new participant in the clearing network with identity verification and operational status assignment.",
       "displayName": "Register Clearing Participant",
       "operations": [
         {
@@ -521,13 +584,13 @@
         }
       ],
       "parameters": {
-        "active": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Active",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -619,13 +682,13 @@
             }
           }
         },
-        "participantId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ParticipantId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "participantName": {
@@ -637,12 +700,30 @@
           "required": true,
           "typeClasses": []
         },
+        "participantStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParticipantStatus",
+          "required": true,
+          "typeClasses": []
+        },
         "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -668,24 +749,24 @@
       "rid": "ri.action.register-clearing-participant",
       "status": "ACTIVE"
     },
-    "settle-clearing-batch": {
-      "apiName": "settle-clearing-batch",
-      "description": "Marks a clearing batch as settled and finalizes the settlement contract.",
-      "displayName": "Settle Clearing Batch",
+    "request-account-information": {
+      "apiName": "request-account-information",
+      "description": "Creates an Open Banking account information request with egress posture enforcement per Green-Cross ADR-2608130100.",
+      "displayName": "Request Account Information",
       "operations": [
         {
-          "objectTypeApiName": "ClearingBatch",
+          "objectTypeApiName": "AccountInformationRequest",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "batchReference": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BatchReference",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -694,15 +775,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "currencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrencyCode",
           "required": true,
           "typeClasses": []
         },
@@ -786,13 +858,225 @@
             }
           }
         },
-        "settled": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RequestedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "requestedIban": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestedIban",
+          "required": true,
+          "typeClasses": []
+        },
+        "responseStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResponseStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.request-account-information",
+      "status": "ACTIVE"
+    },
+    "settle-clearing-batch": {
+      "apiName": "settle-clearing-batch",
+      "description": "Transitions a clearing batch from IN_TRANSIT to SETTLED with settlement timestamp recording.",
+      "displayName": "Settle Clearing Batch",
+      "operations": [
+        {
+          "objectTypeApiName": "ClearingBatch",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "batchStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BatchStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "Settled",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SettledAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "settlementCurrency": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SettlementCurrency",
+          "required": true,
           "typeClasses": []
         },
         "totalAmountMinorUnits": {
@@ -829,117 +1113,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-banking under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AccountInformationRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,9 +1224,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetAccount",
+          "apiName": "bankingAccounts",
           "cardinality": "MANY",
-          "displayName": "targetAccount",
+          "displayName": "bankingAccounts",
           "linkTypeRid": "ri.AccountInformationRequest.account-information-request-account.BankingAccount",
           "objectTypeApiName": "BankingAccount",
           "status": "ACTIVE"
@@ -960,7 +1236,7 @@
         "aliases": [],
         "apiName": "AccountInformationRequest",
         "datasources": [],
-        "description": "An Open Banking (PSD2/XS2A) account-information request record used to retrieve account details.",
+        "description": "An Open Banking (PSD2/XS2A) account information request with egress posture and response status.",
         "displayName": "Account Information Request",
         "icon": {
           "color": "#2D72D2",
@@ -970,6 +1246,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AccountInformationRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1030,6 +1318,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AccountInformationRequest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AccountInformationRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "requestedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1042,24 +1354,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseReceived": {
+          "requestedIban": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ResponseReceived",
-            "rid": "ri.AccountInformationRequest.responseReceived",
+            "displayName": "RequestedIban",
+            "rid": "ri.AccountInformationRequest.requestedIban",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetIban": {
+          "responseStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetIban",
-            "rid": "ri.AccountInformationRequest.targetIban",
+            "displayName": "ResponseStatus",
+            "rid": "ri.AccountInformationRequest.responseStatus",
             "status": {
               "type": "active"
             },
@@ -1100,7 +1412,7 @@
     "BankingAccount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1117,21 +1429,39 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "paymentInitiations",
+          "apiName": "paymentInitiation",
           "cardinality": "ONE",
-          "displayName": "paymentInitiations",
+          "displayName": "paymentInitiation",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PaymentInitiation.payment-initiation-account.BankingAccount",
+          "linkTypeRid": "ri.PaymentInitiation.payment-initiation-accounts.BankingAccount",
           "objectTypeApiName": "PaymentInitiation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "accountInformationRequests",
+          "apiName": "accountInformationRequest",
           "cardinality": "ONE",
-          "displayName": "accountInformationRequests",
+          "displayName": "accountInformationRequest",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.AccountInformationRequest.account-information-request-account.BankingAccount",
           "objectTypeApiName": "AccountInformationRequest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.banking-core-to-repository-anchor.BankingAccount",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.banking-core-to-canonical-parent.BankingAccount",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1139,7 +1469,7 @@
         "aliases": [],
         "apiName": "BankingAccount",
         "datasources": [],
-        "description": "An account record identified by an ISO 13616 IBAN with mod-97 checksum validation, holding balance in the smallest unit of the account currency.",
+        "description": "A monetary account record with IBAN identification, mod-97 checksum validation, and currency denomination.",
         "displayName": "Banking Account",
         "icon": {
           "color": "#2D72D2",
@@ -1149,12 +1479,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "accountType": {
+          "accountStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountType",
-            "rid": "ri.BankingAccount.accountType",
+            "displayName": "AccountStatus",
+            "rid": "ri.BankingAccount.accountStatus",
             "status": {
               "type": "active"
             },
@@ -1167,6 +1497,18 @@
             },
             "displayName": "BalanceMinorUnits",
             "rid": "ri.BankingAccount.balanceMinorUnits",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BankingAccount.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1257,12 +1599,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BankingAccount.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "openedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "OpenedAt",
             "rid": "ri.BankingAccount.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BankingAccount.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1303,7 +1669,7 @@
     "ClearingBatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1312,21 +1678,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "ledgerPostings",
-          "cardinality": "ONE",
-          "displayName": "ledgerPostings",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LedgerPosting.ledger-postings-clearing-batch.ClearingBatch",
-          "objectTypeApiName": "LedgerPosting",
+          "apiName": "participants",
+          "cardinality": "MANY",
+          "displayName": "participants",
+          "linkTypeRid": "ri.ClearingBatch.clearing-batch-participants.ClearingParticipant",
+          "objectTypeApiName": "ClearingParticipant",
           "status": "ACTIVE"
         },
         {
-          "apiName": "participant",
+          "apiName": "ledgerPosting",
           "cardinality": "ONE",
-          "displayName": "participant",
+          "displayName": "ledgerPosting",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ClearingParticipant.clearing-participant-batch.ClearingBatch",
-          "objectTypeApiName": "ClearingParticipant",
+          "linkTypeRid": "ri.LedgerPosting.ledger-postings-clearing-batch.ClearingBatch",
+          "objectTypeApiName": "LedgerPosting",
           "status": "ACTIVE"
         }
       ],
@@ -1334,7 +1699,7 @@
         "aliases": [],
         "apiName": "ClearingBatch",
         "datasources": [],
-        "description": "A settlement batch contract that aggregates ledger postings for clearing and settlement between banking actors.",
+        "description": "A batch of clearing entries for settlement between participants, with lifecycle state tracking.",
         "displayName": "Clearing Batch",
         "icon": {
           "color": "#2D72D2",
@@ -1344,12 +1709,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "batchReference": {
+          "batchStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BatchReference",
-            "rid": "ri.ClearingBatch.batchReference",
+            "displayName": "BatchStatus",
+            "rid": "ri.ClearingBatch.batchStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ClearingBatch.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1362,18 +1739,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ClearingBatch.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "currencyCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CurrencyCode",
-            "rid": "ri.ClearingBatch.currencyCode",
             "status": {
               "type": "active"
             },
@@ -1428,12 +1793,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settled": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Settled",
-            "rid": "ri.ClearingBatch.settled",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ClearingBatch.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ClearingBatch.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settledAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SettledAt",
+            "rid": "ri.ClearingBatch.settledAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementCurrency": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SettlementCurrency",
+            "rid": "ri.ClearingBatch.settlementCurrency",
             "status": {
               "type": "active"
             },
@@ -1486,7 +1887,7 @@
     "ClearingParticipant": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1495,10 +1896,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "clearingBatches",
-          "cardinality": "MANY",
-          "displayName": "clearingBatches",
-          "linkTypeRid": "ri.ClearingParticipant.clearing-participant-batch.ClearingBatch",
+          "apiName": "clearingBatch",
+          "cardinality": "ONE",
+          "displayName": "clearingBatch",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ClearingBatch.clearing-batch-participants.ClearingParticipant",
           "objectTypeApiName": "ClearingBatch",
           "status": "ACTIVE"
         }
@@ -1507,7 +1909,7 @@
         "aliases": [],
         "apiName": "ClearingParticipant",
         "datasources": [],
-        "description": "A banking actor (e.g. cloud-itonami-6419 or cloud-itonami-isic-6493) that participates in clearing and settlement.",
+        "description": "A registered participant in the clearing network with identity and operational status.",
         "displayName": "Clearing Participant",
         "icon": {
           "color": "#2D72D2",
@@ -1517,12 +1919,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "active": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Active",
-            "rid": "ri.ClearingParticipant.active",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ClearingParticipant.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1589,12 +1991,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "participantId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ParticipantId",
-            "rid": "ri.ClearingParticipant.participantId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ClearingParticipant.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1613,12 +2015,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "participantStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ParticipantStatus",
+            "rid": "ri.ClearingParticipant.participantStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "RegisteredAt",
             "rid": "ri.ClearingParticipant.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ClearingParticipant.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1659,7 +2085,7 @@
     "LedgerPosting": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1677,9 +2103,9 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "clearingBatch",
+          "apiName": "clearingBatches",
           "cardinality": "MANY",
-          "displayName": "clearingBatch",
+          "displayName": "clearingBatches",
           "linkTypeRid": "ri.LedgerPosting.ledger-postings-clearing-batch.ClearingBatch",
           "objectTypeApiName": "ClearingBatch",
           "status": "ACTIVE"
@@ -1689,7 +2115,7 @@
         "aliases": [],
         "apiName": "LedgerPosting",
         "datasources": [],
-        "description": "A single debit or credit entry within the double-entry ledger, validated for balanced postings.",
+        "description": "A single double-entry ledger posting with debit/credit direction, amount, and balanced-posting validation digest.",
         "displayName": "Ledger Posting",
         "icon": {
           "color": "#2D72D2",
@@ -1711,12 +2137,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "balanced": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "Balanced",
-            "rid": "ri.LedgerPosting.balanced",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerPosting.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1795,6 +2221,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerPosting.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "postedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1813,6 +2251,18 @@
             },
             "displayName": "PostingDirection",
             "rid": "ri.LedgerPosting.postingDirection",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerPosting.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1853,7 +2303,7 @@
     "PaymentInitiation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1862,10 +2312,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "debtorAccount",
+          "apiName": "bankingAccounts",
           "cardinality": "MANY",
-          "displayName": "debtorAccount",
-          "linkTypeRid": "ri.PaymentInitiation.payment-initiation-account.BankingAccount",
+          "displayName": "bankingAccounts",
+          "linkTypeRid": "ri.PaymentInitiation.payment-initiation-accounts.BankingAccount",
           "objectTypeApiName": "BankingAccount",
           "status": "ACTIVE"
         }
@@ -1874,7 +2324,7 @@
         "aliases": [],
         "apiName": "PaymentInitiation",
         "datasources": [],
-        "description": "An Open Banking (PSD2/XS2A) payment-initiation request record constructed by kotoba.banking.api.",
+        "description": "An Open Banking (PSD2/XS2A) payment initiation request with payer/payee accounts and execution mode.",
         "displayName": "Payment Initiation",
         "icon": {
           "color": "#2D72D2",
@@ -1896,6 +2346,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentInitiation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1908,36 +2370,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "creditorIban": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CreditorIban",
-            "rid": "ri.PaymentInitiation.creditorIban",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "currencyCode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "CurrencyCode",
             "rid": "ri.PaymentInitiation.currencyCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "debtorIban": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DebtorIban",
-            "rid": "ri.PaymentInitiation.debtorIban",
             "status": {
               "type": "active"
             },
@@ -2004,12 +2442,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "remittanceReference": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RemittanceReference",
-            "rid": "ri.PaymentInitiation.remittanceReference",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentInitiation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payeeIban": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayeeIban",
+            "rid": "ri.PaymentInitiation.payeeIban",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payerIban": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayerIban",
+            "rid": "ri.PaymentInitiation.payerIban",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentInitiation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2046,54 +2520,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "bankingCoreGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "bankingCoreGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.banking-core-to-repository-anchor.BankingAccount",
+          "objectTypeApiName": "BankingAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "bankingCoreDomainItems",
+          "cardinality": "MANY",
+          "displayName": "bankingCoreDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.banking-core-to-canonical-parent.BankingAccount",
+          "objectTypeApiName": "BankingAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiBanking",
-    "description": "Domain ontology for IBAN-identified accounts, double-entry ledger postings, clearing batches, and Open Banking payment-initiation records within the cloud-itonami monetary-intermediation platform.",
-    "displayName": "Itonami Banking Ontology",
+    "description": "Ontology for banking accounts, double-entry ledger postings, clearing batches, and Open Banking payment initiation and account information requests.",
+    "displayName": "Banking Core Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-banking-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -17,11 +17,11 @@ export namespace recordBalancedPosting {
       nullable: false;
       type: 'integer';
     };
-    balanced: {
-      displayName: 'Balanced';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,6 +59,12 @@ export namespace recordBalancedPosting {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     postedAt: {
       displayName: 'PostedAt';
       multiplicity: false;
@@ -69,6 +75,12 @@ export namespace recordBalancedPosting {
       displayName: 'PostingDirection';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +98,12 @@ export namespace recordBalancedPosting {
   };
 
   /**
-   * Records a debit or credit posting and validates that the journal entry is balanced.
+   * Records a double-entry ledger posting with SHA-256 validation digest binding balanced-posting verification.
    */
   export interface Params {
     readonly amountMinorUnits: ActionParam.PrimitiveType<'integer'>;
 
-    readonly balanced?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +117,13 @@ export namespace recordBalancedPosting {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly postedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly postingDirection: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace recordBalancedPosting {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a debit or credit posting and validates that the journal entry is balanced.
+     * Records a double-entry ledger posting with SHA-256 validation digest binding balanced-posting verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordBalancedPosting.Params,
@@ -132,29 +148,31 @@ export namespace recordBalancedPosting {
 }
 
 /**
- * Records a debit or credit posting and validates that the journal entry is balanced.
+ * Records a double-entry ledger posting with SHA-256 validation digest binding balanced-posting verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} amountMinorUnits
- * @param {ActionParam.PrimitiveType<"boolean">} [balanced]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} currencyCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [postedAt]
  * @param {ActionParam.PrimitiveType<"string">} postingDirection
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordBalancedPosting extends ActionDefinition<recordBalancedPosting.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordBalancedPosting';
-    description: 'Records a debit or credit posting and validates that the journal entry is balanced.';
+    description: 'Records a double-entry ledger posting with SHA-256 validation digest binding balanced-posting verification.';
     displayName: 'Record Balanced Posting';
     modifiedEntities: {
       LedgerPosting: {

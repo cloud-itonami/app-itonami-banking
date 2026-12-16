@@ -17,29 +17,31 @@ import type {
 
 export namespace ClearingParticipant {
   export type PropertyKeys =
-    | 'active'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'participantId'
+    | 'ontologyVerificationState'
     | 'participantName'
+    | 'participantStatus'
     | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly clearingBatches: ClearingBatch.ObjectSet;
+    readonly clearingBatch: $SingleLinkAccessor<ClearingBatch>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Active'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly active: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +75,9 @@ export namespace ClearingParticipant {
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly participantId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +87,21 @@ export namespace ClearingParticipant {
     /**
      *   property status: active
      *
+     *   display name: 'ParticipantStatus'
+     */
+    readonly participantStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface ClearingParticipant extends $ObjectTypeDefinition {
     strictProps: ClearingParticipant.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ClearingParticipant';
-    description: 'A banking actor (e.g. cloud-itonami-6419 or cloud-itonami-isic-6493) that participates in clearing and settlement.';
+    description: 'A registered participant in the clearing network with identity and operational status.';
     displayName: 'Clearing Participant';
     icon: {
       type: 'blueprint';
@@ -139,13 +153,13 @@ export interface ClearingParticipant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      clearingBatches: $ObjectMetadata.Link<ClearingBatch, true>;
+      clearingBatch: $ObjectMetadata.Link<ClearingBatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +168,9 @@ export interface ClearingParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Active'
+       *   display name: 'CanonicalTargetId'
        */
-      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +204,9 @@ export interface ClearingParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantId'
+       *   display name: 'OntologyVerificationState'
        */
-      participantId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +216,21 @@ export interface ClearingParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ParticipantStatus'
+       */
+      participantStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LedgerPosting } from './LedgerPosting.js';
 import type { PaymentInitiation } from './PaymentInitiation.js';
 import type { AccountInformationRequest } from './AccountInformationRequest.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,8 +21,9 @@ import type {
 
 export namespace BankingAccount {
   export type PropertyKeys =
-    | 'accountType'
+    | 'accountStatus'
     | 'balanceMinorUnits'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyCode'
     | 'egressPermitted'
@@ -28,29 +31,39 @@ export namespace BankingAccount {
     | 'executionMode'
     | 'governanceStatus'
     | 'iban'
+    | 'ontologyVerificationState'
     | 'openedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly accountInformationRequests: $SingleLinkAccessor<AccountInformationRequest>;
+    readonly accountInformationRequest: $SingleLinkAccessor<AccountInformationRequest>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly ledgerPostings: LedgerPosting.ObjectSet;
-    readonly paymentInitiations: $SingleLinkAccessor<PaymentInitiation>;
+    readonly paymentInitiation: $SingleLinkAccessor<PaymentInitiation>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccountType'
+     *   display name: 'AccountStatus'
      */
-    readonly accountType: $PropType['string'] | undefined;
+    readonly accountStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'BalanceMinorUnits'
      */
     readonly balanceMinorUnits: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +109,21 @@ export namespace BankingAccount {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OpenedAt'
      */
     readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +166,7 @@ export interface BankingAccount extends $ObjectTypeDefinition {
     strictProps: BankingAccount.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BankingAccount';
-    description: 'An account record identified by an ISO 13616 IBAN with mod-97 checksum validation, holding balance in the smallest unit of the account currency.';
+    description: 'A monetary account record with IBAN identification, mod-97 checksum validation, and currency denomination.';
     displayName: 'Banking Account';
     icon: {
       type: 'blueprint';
@@ -150,15 +175,17 @@ export interface BankingAccount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      accountInformationRequests: $ObjectMetadata.Link<AccountInformationRequest, false>;
+      accountInformationRequest: $ObjectMetadata.Link<AccountInformationRequest, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       ledgerPostings: $ObjectMetadata.Link<LedgerPosting, true>;
-      paymentInitiations: $ObjectMetadata.Link<PaymentInitiation, false>;
+      paymentInitiation: $ObjectMetadata.Link<PaymentInitiation, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +194,21 @@ export interface BankingAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AccountType'
+       *   display name: 'AccountStatus'
        */
-      accountType: $PropertyDef<'string', 'nullable', 'single'>;
+      accountStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'BalanceMinorUnits'
        */
       balanceMinorUnits: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +254,21 @@ export interface BankingAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OpenedAt'
        */
       openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

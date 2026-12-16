@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace settleClearingBatch {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    batchReference: {
-      displayName: 'BatchReference';
+    batchStatus: {
+      displayName: 'BatchStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,12 +28,6 @@ export namespace settleClearingBatch {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    currencyCode: {
-      displayName: 'CurrencyCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +53,29 @@ export namespace settleClearingBatch {
       nullable: false;
       type: 'string';
     };
-    settled: {
-      displayName: 'Settled';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    settledAt: {
+      displayName: 'SettledAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    settlementCurrency: {
+      displayName: 'SettlementCurrency';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     totalAmountMinorUnits: {
       displayName: 'TotalAmountMinorUnits';
@@ -80,14 +98,14 @@ export namespace settleClearingBatch {
   };
 
   /**
-   * Marks a clearing batch as settled and finalizes the settlement contract.
+   * Transitions a clearing batch from IN_TRANSIT to SETTLED with settlement timestamp recording.
    */
   export interface Params {
-    readonly batchReference: ActionParam.PrimitiveType<'string'>;
+    readonly batchStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly currencyCode: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,7 +115,13 @@ export namespace settleClearingBatch {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly settled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly settlementCurrency: ActionParam.PrimitiveType<'string'>;
 
     readonly totalAmountMinorUnits: ActionParam.PrimitiveType<'integer'>;
 
@@ -109,7 +133,7 @@ export namespace settleClearingBatch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a clearing batch as settled and finalizes the settlement contract.
+     * Transitions a clearing batch from IN_TRANSIT to SETTLED with settlement timestamp recording.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settleClearingBatch.Params,
@@ -124,20 +148,23 @@ export namespace settleClearingBatch {
 }
 
 /**
- * Marks a clearing batch as settled and finalizes the settlement contract.
+ * Transitions a clearing batch from IN_TRANSIT to SETTLED with settlement timestamp recording.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} batchReference
+ * @param {ActionParam.PrimitiveType<"string">} batchStatus
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currencyCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [settled]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [settledAt]
+ * @param {ActionParam.PrimitiveType<"string">} settlementCurrency
  * @param {ActionParam.PrimitiveType<"integer">} totalAmountMinorUnits
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace settleClearingBatch {
 export interface settleClearingBatch extends ActionDefinition<settleClearingBatch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settleClearingBatch';
-    description: 'Marks a clearing batch as settled and finalizes the settlement contract.';
+    description: 'Transitions a clearing batch from IN_TRANSIT to SETTLED with settlement timestamp recording.';
     displayName: 'Settle Clearing Batch';
     modifiedEntities: {
       ClearingBatch: {

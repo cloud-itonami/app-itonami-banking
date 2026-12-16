@@ -17,22 +17,31 @@ import type {
 
 export namespace AccountInformationRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestedAt'
-    | 'responseReceived'
-    | 'targetIban'
+    | 'requestedIban'
+    | 'responseStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetAccount: BankingAccount.ObjectSet;
+    readonly bankingAccounts: BankingAccount.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +75,33 @@ export namespace AccountInformationRequest {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RequestedAt'
      */
     readonly requestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseReceived'
+     *   display name: 'RequestedIban'
      */
-    readonly responseReceived: $PropType['boolean'] | undefined;
+    readonly requestedIban: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetIban'
+     *   display name: 'ResponseStatus'
      */
-    readonly targetIban: $PropType['string'] | undefined;
+    readonly responseStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +144,7 @@ export interface AccountInformationRequest extends $ObjectTypeDefinition {
     strictProps: AccountInformationRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AccountInformationRequest';
-    description: 'An Open Banking (PSD2/XS2A) account-information request record used to retrieve account details.';
+    description: 'An Open Banking (PSD2/XS2A) account information request with egress posture and response status.';
     displayName: 'Account Information Request';
     icon: {
       type: 'blueprint';
@@ -132,18 +153,24 @@ export interface AccountInformationRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetAccount: $ObjectMetadata.Link<BankingAccount, true>;
+      bankingAccounts: $ObjectMetadata.Link<BankingAccount, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +204,33 @@ export interface AccountInformationRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RequestedAt'
        */
       requestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseReceived'
+       *   display name: 'RequestedIban'
        */
-      responseReceived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      requestedIban: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetIban'
+       *   display name: 'ResponseStatus'
        */
-      targetIban: $PropertyDef<'string', 'nullable', 'single'>;
+      responseStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
