@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LedgerPosting } from './LedgerPosting.js';
 import type { ClearingParticipant } from './ClearingParticipant.js';
+import type { LedgerPosting } from './LedgerPosting.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,42 +18,45 @@ import type {
 
 export namespace ClearingBatch {
   export type PropertyKeys =
-    | 'batchReference'
+    | 'batchStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'settled'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settledAt'
+    | 'settlementCurrency'
     | 'totalAmountMinorUnits'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ledgerPostings: $SingleLinkAccessor<LedgerPosting>;
-    readonly participant: $SingleLinkAccessor<ClearingParticipant>;
+    readonly ledgerPosting: $SingleLinkAccessor<LedgerPosting>;
+    readonly participants: ClearingParticipant.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchReference'
+     *   display name: 'BatchStatus'
      */
-    readonly batchReference: $PropType['string'] | undefined;
+    readonly batchStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CurrencyCode'
-     */
-    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +84,27 @@ export namespace ClearingBatch {
     /**
      *   property status: active
      *
-     *   display name: 'Settled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly settled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettledAt'
+     */
+    readonly settledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementCurrency'
+     */
+    readonly settlementCurrency: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface ClearingBatch extends $ObjectTypeDefinition {
     strictProps: ClearingBatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ClearingBatch';
-    description: 'A settlement batch contract that aggregates ledger postings for clearing and settlement between banking actors.';
+    description: 'A batch of clearing entries for settlement between participants, with lifecycle state tracking.';
     displayName: 'Clearing Batch';
     icon: {
       type: 'blueprint';
@@ -141,14 +162,14 @@ export interface ClearingBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerPostings: $ObjectMetadata.Link<LedgerPosting, false>;
-      participant: $ObjectMetadata.Link<ClearingParticipant, false>;
+      ledgerPosting: $ObjectMetadata.Link<LedgerPosting, false>;
+      participants: $ObjectMetadata.Link<ClearingParticipant, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,21 +178,21 @@ export interface ClearingBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BatchReference'
+       *   display name: 'BatchStatus'
        */
-      batchReference: $PropertyDef<'string', 'nullable', 'single'>;
+      batchStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CurrencyCode'
-       */
-      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +220,27 @@ export interface ClearingBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Settled'
+       *   display name: 'OntologyVerificationState'
        */
-      settled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettledAt'
+       */
+      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementCurrency'
+       */
+      settlementCurrency: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

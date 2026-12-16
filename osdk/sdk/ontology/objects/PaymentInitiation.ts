@@ -18,21 +18,23 @@ import type {
 export namespace PaymentInitiation {
   export type PropertyKeys =
     | 'amountMinorUnits'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'creditorIban'
     | 'currencyCode'
-    | 'debtorIban'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'initiatedAt'
-    | 'remittanceReference'
+    | 'ontologyVerificationState'
+    | 'payeeIban'
+    | 'payerIban'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly debtorAccount: BankingAccount.ObjectSet;
+    readonly bankingAccounts: BankingAccount.ObjectSet;
   }
 
   export interface Props {
@@ -45,27 +47,21 @@ export namespace PaymentInitiation {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreditorIban'
-     */
-    readonly creditorIban: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CurrencyCode'
      */
     readonly currencyCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DebtorIban'
-     */
-    readonly debtorIban: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +95,27 @@ export namespace PaymentInitiation {
     /**
      *   property status: active
      *
-     *   display name: 'RemittanceReference'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly remittanceReference: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayeeIban'
+     */
+    readonly payeeIban: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayerIban'
+     */
+    readonly payerIban: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface PaymentInitiation extends $ObjectTypeDefinition {
     strictProps: PaymentInitiation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PaymentInitiation';
-    description: 'An Open Banking (PSD2/XS2A) payment-initiation request record constructed by kotoba.banking.api.';
+    description: 'An Open Banking (PSD2/XS2A) payment initiation request with payer/payee accounts and execution mode.';
     displayName: 'Payment Initiation';
     icon: {
       type: 'blueprint';
@@ -153,13 +167,13 @@ export interface PaymentInitiation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      debtorAccount: $ObjectMetadata.Link<BankingAccount, true>;
+      bankingAccounts: $ObjectMetadata.Link<BankingAccount, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,27 +188,21 @@ export interface PaymentInitiation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreditorIban'
-       */
-      creditorIban: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CurrencyCode'
        */
       currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DebtorIban'
-       */
-      debtorIban: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +236,27 @@ export interface PaymentInitiation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RemittanceReference'
+       *   display name: 'OntologyVerificationState'
        */
-      remittanceReference: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayeeIban'
+       */
+      payeeIban: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayerIban'
+       */
+      payerIban: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

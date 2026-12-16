@@ -17,28 +17,22 @@ export namespace initiateOpenBankingPayment {
       nullable: false;
       type: 'integer';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    creditorIban: {
-      displayName: 'CreditorIban';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     currencyCode: {
       displayName: 'CurrencyCode';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    debtorIban: {
-      displayName: 'DebtorIban';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -71,8 +65,26 @@ export namespace initiateOpenBankingPayment {
       nullable: true;
       type: 'timestamp';
     };
-    remittanceReference: {
-      displayName: 'RemittanceReference';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    payeeIban: {
+      displayName: 'PayeeIban';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    payerIban: {
+      displayName: 'PayerIban';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,18 +104,16 @@ export namespace initiateOpenBankingPayment {
   };
 
   /**
-   * Constructs an Open Banking (PSD2/XS2A) payment-initiation request between debtor and creditor IBANs.
+   * Initiates an Open Banking (PSD2/XS2A) payment with payer/payee IBAN validation and execution mode selection.
    */
   export interface Params {
     readonly amountMinorUnits: ActionParam.PrimitiveType<'integer'>;
 
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly creditorIban: ActionParam.PrimitiveType<'string'>;
-
     readonly currencyCode?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly debtorIban: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -115,7 +125,13 @@ export namespace initiateOpenBankingPayment {
 
     readonly initiatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly remittanceReference?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly payeeIban: ActionParam.PrimitiveType<'string'>;
+
+    readonly payerIban: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace initiateOpenBankingPayment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Constructs an Open Banking (PSD2/XS2A) payment-initiation request between debtor and creditor IBANs.
+     * Initiates an Open Banking (PSD2/XS2A) payment with payer/payee IBAN validation and execution mode selection.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateOpenBankingPayment.Params,
@@ -140,30 +156,32 @@ export namespace initiateOpenBankingPayment {
 }
 
 /**
- * Constructs an Open Banking (PSD2/XS2A) payment-initiation request between debtor and creditor IBANs.
+ * Initiates an Open Banking (PSD2/XS2A) payment with payer/payee IBAN validation and execution mode selection.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} amountMinorUnits
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} creditorIban
  * @param {ActionParam.PrimitiveType<"string">} [currencyCode]
- * @param {ActionParam.PrimitiveType<"string">} debtorIban
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [initiatedAt]
- * @param {ActionParam.PrimitiveType<"string">} [remittanceReference]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} payeeIban
+ * @param {ActionParam.PrimitiveType<"string">} payerIban
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateOpenBankingPayment extends ActionDefinition<initiateOpenBankingPayment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateOpenBankingPayment';
-    description: 'Constructs an Open Banking (PSD2/XS2A) payment-initiation request between debtor and creditor IBANs.';
+    description: 'Initiates an Open Banking (PSD2/XS2A) payment with payer/payee IBAN validation and execution mode selection.';
     displayName: 'Initiate Open Banking Payment';
     modifiedEntities: {
       PaymentInitiation: {

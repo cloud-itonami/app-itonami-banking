@@ -19,21 +19,23 @@ import type {
 export namespace LedgerPosting {
   export type PropertyKeys =
     | 'amountMinorUnits'
-    | 'balanced'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'postedAt'
     | 'postingDirection'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly account: $SingleLinkAccessor<BankingAccount>;
-    readonly clearingBatch: ClearingBatch.ObjectSet;
+    readonly clearingBatches: ClearingBatch.ObjectSet;
   }
 
   export interface Props {
@@ -46,9 +48,9 @@ export namespace LedgerPosting {
     /**
      *   property status: active
      *
-     *   display name: 'Balanced'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly balanced: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,6 +90,12 @@ export namespace LedgerPosting {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PostedAt'
      */
     readonly postedAt: $PropType['timestamp'] | undefined;
@@ -97,6 +105,12 @@ export namespace LedgerPosting {
      *   display name: 'PostingDirection'
      */
     readonly postingDirection: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
     strictProps: LedgerPosting.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerPosting';
-    description: 'A single debit or credit entry within the double-entry ledger, validated for balanced postings.';
+    description: 'A single double-entry ledger posting with debit/credit direction, amount, and balanced-posting validation digest.';
     displayName: 'Ledger Posting';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       account: $ObjectMetadata.Link<BankingAccount, false>;
-      clearingBatch: $ObjectMetadata.Link<ClearingBatch, true>;
+      clearingBatches: $ObjectMetadata.Link<ClearingBatch, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +184,9 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Balanced'
+       *   display name: 'CanonicalTargetId'
        */
-      balanced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +226,12 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PostedAt'
        */
       postedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -221,6 +241,12 @@ export interface LedgerPosting extends $ObjectTypeDefinition {
        *   display name: 'PostingDirection'
        */
       postingDirection: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

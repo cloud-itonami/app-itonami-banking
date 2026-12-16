@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerClearingParticipant {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    active: {
-      displayName: 'Active';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,10 +47,10 @@ export namespace registerClearingParticipant {
       nullable: false;
       type: 'string';
     };
-    participantId: {
-      displayName: 'ParticipantId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     participantName: {
@@ -59,11 +59,23 @@ export namespace registerClearingParticipant {
       nullable: false;
       type: 'string';
     };
+    participantStatus: {
+      displayName: 'ParticipantStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     registeredAt: {
       displayName: 'RegisteredAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +92,10 @@ export namespace registerClearingParticipant {
   };
 
   /**
-   * Registers a new banking actor as a clearing participant for settlement.
+   * Registers a new participant in the clearing network with identity verification and operational status assignment.
    */
   export interface Params {
-    readonly active: ActionParam.PrimitiveType<'boolean'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +107,15 @@ export namespace registerClearingParticipant {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly participantId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly participantName: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly participantStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace registerClearingParticipant {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new banking actor as a clearing participant for settlement.
+     * Registers a new participant in the clearing network with identity verification and operational status assignment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerClearingParticipant.Params,
@@ -124,28 +140,30 @@ export namespace registerClearingParticipant {
 }
 
 /**
- * Registers a new banking actor as a clearing participant for settlement.
+ * Registers a new participant in the clearing network with identity verification and operational status assignment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} active
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} participantId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} participantName
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} participantStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerClearingParticipant extends ActionDefinition<registerClearingParticipant.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerClearingParticipant';
-    description: 'Registers a new banking actor as a clearing participant for settlement.';
+    description: 'Registers a new participant in the clearing network with identity verification and operational status assignment.';
     displayName: 'Register Clearing Participant';
     modifiedEntities: {
       ClearingParticipant: {
