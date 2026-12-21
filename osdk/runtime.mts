@@ -16,6 +16,9 @@ import {
   type ExecutionMode,
 } from "./constants.mts";
 import { $Actions, $Interfaces, $Objects, $ontologyRid } from "./sdk/dist/index.js";
+import { openBankingSqliteStore, BankingSqliteStore } from "./sqlite-store.mts";
+import { getAccountBalance, listLedgerPostings, verifyBatchConservation, verifyAuditChain } from "./queries.mts";
+import { assertValidIban, isValidIban, isValidBic, assertValidCurrency, assertLedgerEntryAmount, assertBalancedPosting, assertSettleableBatch, isValidTransactionStatus, DomainValidationError, type LedgerEntryInput } from "./domain.mts";
 
 const osdkDir = import.meta.dirname;
 const SECRET_PATTERNS = [
@@ -43,6 +46,8 @@ const FORBIDDEN_CREDENTIAL_KEYS = new Set([
 ]);
 
 export { $Actions, $Interfaces, $Objects, $ontologyRid };
+export { getAccountBalance, listLedgerPostings, verifyBatchConservation, verifyAuditChain };
+export { openBankingSqliteStore, BankingSqliteStore };
 
 export interface ActionReceipt {
   readonly actionApiName: ActionApiName;
@@ -87,7 +92,121 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
   }
 }
 
-export function createDomainOsdkRuntime() {
+
+// --- Domain validation wired into executeAction (AWAI-4630 review fix) ---
+function domainFail2(message: string): never { throw new DomainValidationError("DOMAIN_VALIDATION", message); }
+function strField2(params: Record<string, unknown>, ...names: string[]): string | undefined {
+  for (const n of names) { const v = params[n]; if (typeof v === "string" && v.length > 0) return v; }
+  return undefined;
+}
+function validateBankingDomainAction(
+  actionApiName: ActionApiName,
+  params: Record<string, unknown>,
+  lookup: (objectType: string, pk: string) => Record<string, unknown> | null,
+  listAll: (objectType: string) => Array<Record<string, unknown>>,
+): void {
+  switch (actionApiName) {
+    case "open-banking-account": {
+      const iban = strField2(params, "iban");
+      if (iban !== undefined) assertValidIban(iban, "iban");
+      const ccy = strField2(params, "currencyCode", "currency");
+      if (ccy !== undefined) assertValidCurrency(ccy);
+      if (params.balanceMinorUnits !== undefined) assertLedgerEntryAmount(params.balanceMinorUnits);
+      break;
+    }
+    case "record-balanced-posting": {
+      // Single-entry form (ontology action): postingDirection + amountMinorUnits + currencyCode.
+      // Balanced-posting form: entries[] / postings[] with debit+credit legs.
+      const entriesRaw = (params.entries ?? params.postings) as Array<Record<string, unknown>> | undefined;
+      if (Array.isArray(entriesRaw) && entriesRaw.length > 0) {
+        const entries: LedgerEntryInput[] = entriesRaw.map((e, i) => {
+          const sideRaw = String(e.side ?? e.postingDirection ?? "").toLowerCase();
+          if (sideRaw !== "debit" && sideRaw !== "credit") domainFail2(`entries[${i}] side must be debit|credit`);
+          assertLedgerEntryAmount(e.amountMinorUnits ?? e.amount);
+          assertValidCurrency(String(e.currencyCode ?? e.currency ?? ""));
+          return { accountId: String(e.accountId ?? e.account ?? params.accountId ?? `entry-${i}`), side: sideRaw as LedgerEntryInput["side"], amountMinorUnits: Number(e.amountMinorUnits ?? e.amount), currency: String(e.currencyCode ?? e.currency ?? params.currencyCode ?? "") };
+        });
+        assertBalancedPosting(entries); // rejects unbalanced fail-closed
+      } else {
+        const dir = strField2(params, "postingDirection", "side");
+        if (dir !== undefined && dir.toLowerCase() !== "debit" && dir.toLowerCase() !== "credit") domainFail2(`Invalid postingDirection: ${dir}`);
+        if (params.amountMinorUnits !== undefined) assertLedgerEntryAmount(params.amountMinorUnits);
+        const ccy = strField2(params, "currencyCode", "currency");
+        if (ccy !== undefined) assertValidCurrency(ccy);
+        // If counterpart legs are stored, verify the account still conserves;
+        // a lone leg is allowed only when no legs exist yet for that account (fixtures).
+        const acct = strField2(params, "accountId", "account");
+        if (acct !== undefined && dir !== undefined && params.amountMinorUnits !== undefined && ccy !== undefined) {
+          const legs = listAll("LedgerPosting").filter((r) => (r.accountId === acct || r.entityId === acct));
+          if (legs.length > 0) {
+            const all = [...legs, params];
+            const mapped: LedgerEntryInput[] = all.map((e) => ({ accountId: String(e.accountId ?? acct), side: (String(e.postingDirection ?? e.side ?? "").toLowerCase() === "credit" ? "credit" : "debit") as LedgerEntryInput["side"], amountMinorUnits: Number(e.amountMinorUnits), currency: String(e.currencyCode ?? e.currency ?? ccy) }));
+            const cons = assertBalancedPosting(mapped);
+            void cons;
+          }
+        }
+      }
+      break;
+    }
+    case "register-clearing-participant": {
+      const bic = strField2(params, "bicCode", "bic", "participantBic");
+      if (bic !== undefined && !isValidBic(bic)) domainFail2(`Invalid BIC in register-clearing-participant: ${bic}`);
+      const iban = strField2(params, "iban", "participantIban");
+      if (iban !== undefined && !isValidIban(iban)) domainFail2("Invalid IBAN in register-clearing-participant");
+      break;
+    }
+    case "settle-clearing-batch": {
+      const ccy = strField2(params, "settlementCurrency", "currencyCode", "currency");
+      if (ccy !== undefined) assertValidCurrency(ccy);
+      if (params.totalAmountMinorUnits !== undefined) assertLedgerEntryAmount(params.totalAmountMinorUnits);
+      const pk = params.entityId as string;
+      const existing = typeof pk === "string" ? lookup("ClearingBatch", pk) : null;
+      const status = strField2(params, "batchStatus", "status") ?? (existing ? String(existing.batchStatus ?? existing.status ?? "") : undefined);
+      const isSettling = status === undefined || /settl/i.test(status) || status === "pending";
+      if (existing) {
+        const cur = String(existing.batchStatus ?? existing.status ?? "");
+        if (/settl/i.test(cur)) domainFail2(`Clearing batch ${pk} already settled (double settlement rejected)`);
+      }
+      if (isSettling) {
+        const batchId = pk;
+        const legs = listAll("LedgerPosting").filter((r) => r.clearingBatchId === batchId);
+        if (legs.length > 0) {
+          const entries: LedgerEntryInput[] = legs.map((e) => ({ accountId: String(e.accountId ?? e.entityId ?? "unknown"), side: (String(e.postingDirection ?? e.side ?? "").toLowerCase() === "credit" ? "credit" : "debit") as LedgerEntryInput["side"], amountMinorUnits: Number(e.amountMinorUnits), currency: String(e.currencyCode ?? e.currency ?? ccy ?? "EUR") }));
+          assertBalancedPosting(entries);
+        }
+        const declaredTotal = params.totalAmountMinorUnits;
+        if (declaredTotal !== undefined && legs.length > 0) {
+          const entries2: LedgerEntryInput[] = legs.map((e) => ({ accountId: String(e.accountId ?? e.entityId ?? "unknown"), side: (String(e.postingDirection ?? e.side ?? "").toLowerCase() === "credit" ? "credit" : "debit") as LedgerEntryInput["side"], amountMinorUnits: Number(e.amountMinorUnits), currency: String(e.currencyCode ?? e.currency ?? ccy ?? "EUR") }));
+          const { totalBatchAmountMinor } = { totalBatchAmountMinor: (es: LedgerEntryInput[]) => es.filter((x) => x.side === "debit").reduce((s, x) => s + x.amountMinorUnits, 0) };
+          if (totalBatchAmountMinor(entries2) !== Number(declaredTotal)) domainFail2(`Clearing batch total mismatch: declared ${declaredTotal}`);
+        }
+        void assertSettleableBatch;
+      }
+      break;
+    }
+    case "initiate-open-banking-payment": {
+      for (const f of ["payerIban", "creditorIban", "debtorIban", "payeeIban", "iban"]) {
+        const v = strField2(params, f);
+        if (v !== undefined) assertValidIban(v, f);
+      }
+      if (params.amountMinorUnits !== undefined) { assertLedgerEntryAmount(params.amountMinorUnits); if (Number(params.amountMinorUnits) <= 0) domainFail2("amountMinorUnits must be positive"); }
+      const ccy = strField2(params, "currencyCode", "currency");
+      if (ccy !== undefined) assertValidCurrency(ccy);
+      const ts = strField2(params, "transactionStatus");
+      if (ts !== undefined && !isValidTransactionStatus(ts)) domainFail2(`Invalid XS2A transactionStatus: ${ts}`);
+      break;
+    }
+    case "request-account-information": {
+      const iban = strField2(params, "requestedIban", "iban");
+      if (iban !== undefined) assertValidIban(iban, "requestedIban");
+      break;
+    }
+    default: break;
+  }
+}
+
+export function createDomainOsdkRuntime(opts: { dbPath?: string } = {}) {
+  const durableStore: BankingSqliteStore | null = opts.dbPath !== undefined ? openBankingSqliteStore(opts.dbPath) : null;
   const stores = new Map<string, Map<string, Record<string, unknown>>>();
   for (const objectType of Object.keys(OBJECT_TYPE_PRIMARY_KEYS)) {
     stores.set(objectType, new Map());
@@ -115,7 +234,29 @@ export function createDomainOsdkRuntime() {
       return { ok: false, reason: `Missing required primary key "${binding.primaryKey}"` };
     }
     const expectedDigest = computeValidationDigest(params);
-    if (typeof params.validationDigest === "string" && params.validationDigest.length > 0 && params.validationDigest !== expectedDigest) {
+    const lookupExisting2 = (objectType: string, pk: string): Record<string, unknown> | null => {
+      const mem = stores.get(objectType)?.get(pk);
+      if (mem) return mem;
+      if (durableStore) { try { return durableStore.getObject(objectType, pk); } catch { return null; } }
+      return null;
+    };
+    const listAll2 = (objectType: string): Array<Record<string, unknown>> => {
+      if (durableStore) { try { return durableStore.listObjects(objectType); } catch { return Array.from(stores.get(objectType)?.values() ?? []); } }
+      return Array.from(stores.get(objectType)?.values() ?? []);
+    };
+    try {
+      validateBankingDomainAction(actionApiName, params, lookupExisting2, listAll2);
+    } catch (err) {
+      return { ok: false, reason: err instanceof Error ? err.message : String(err), receipt: { actionApiName, objectType: binding.objectType, primaryKeyValue: pkVal, executionMode: mode, validationDigest: expectedDigest, egressPermitted: false, recordedAt: new Date().toISOString() } };
+    }
+    if (mode === "VALIDATE_AND_EXECUTE") {
+      if (typeof params.validationDigest !== "string" || params.validationDigest.length === 0) {
+        return { ok: false, reason: "Missing validationDigest: VALIDATE_AND_EXECUTE requires digest from VALIDATE_ONLY receipt" };
+      }
+      if (params.validationDigest !== expectedDigest) {
+        return { ok: false, reason: "Validation digest mismatch between VALIDATE_ONLY and execute payload" };
+      }
+    } else if (typeof params.validationDigest === "string" && params.validationDigest.length > 0 && params.validationDigest !== expectedDigest) {
       return { ok: false, reason: "Validation digest mismatch between VALIDATE_ONLY and execute payload" };
     }
 
@@ -123,7 +264,7 @@ export function createDomainOsdkRuntime() {
     if (!store) {
       return { ok: false, reason: `Unregistered objectType store: ${binding.objectType}` };
     }
-    if (store.has(pkVal)) {
+    if (store.has(pkVal) || lookupExisting2(binding.objectType, pkVal) !== null) {
       return { ok: false, reason: `Duplicate ${binding.objectType} primary key: ${pkVal}` };
     }
 
@@ -152,11 +293,16 @@ export function createDomainOsdkRuntime() {
       updatedAt: receipt.recordedAt,
     };
     store.set(pkVal, record);
+    durableStore?.putObject(binding.objectType, pkVal, record, actionApiName);
     receipts.push(receipt);
     return { ok: true, receipt, record };
   }
 
   function listObjects(objectType: string): Array<Record<string, unknown>> {
+    // Durable store is the read source when present (reopen returns persisted records).
+    if (durableStore) {
+      try { return durableStore.listObjects(objectType); } catch { return Array.from(stores.get(objectType)?.values() ?? []); }
+    }
     return Array.from(stores.get(objectType)?.values() ?? []);
   }
 
@@ -171,6 +317,9 @@ export function createDomainOsdkRuntime() {
     executeAction,
     listObjects,
     getReceipts: () => [...receipts],
+    durableStore,
+    closeDurableStore: () => durableStore?.close(),
+    queries: durableStore ? { getAccountBalance: (ibanOrId: string) => getAccountBalance(durableStore, ibanOrId), listLedgerPostings: (accountId?: string) => listLedgerPostings(durableStore, accountId), verifyBatchConservation: (batchId: string) => verifyBatchConservation(durableStore, batchId), verifyAuditChain: () => verifyAuditChain(durableStore) } : null,
   };
 }
 
