@@ -48,6 +48,30 @@ const FORBIDDEN_CREDENTIAL_KEYS = new Set([
 export { $Actions, $Interfaces, $Objects, $ontologyRid };
 export { getAccountBalance, listLedgerPostings, verifyBatchConservation, verifyAuditChain };
 export { openBankingSqliteStore, BankingSqliteStore };
+export {
+  REGIONAL_PROFILES,
+  GLOBAL_LIVE_GATE,
+  LiveRegionalAspspGateError,
+  LiveRegionalAspspAdapter,
+  startLoopbackMultiRegionAspspServer,
+  normalizeToCanonicalPayment,
+  normalizeToCanonicalConsent,
+  normalizeToCanonicalAccountInformation,
+  assertNoRawCredentials,
+  getRegionalProfile,
+  assertRegionalProfile,
+  newGlobalRequestId,
+} from "./global-open-banking.mts";
+export type {
+  VerificationState,
+  NormalizedPaymentStatus,
+  NormalizedConsentStatus,
+  RegionalOpenBankingProfile,
+  NormalizedPaymentInitiation,
+  NormalizedConsent,
+  NormalizedAccountInformationRequest,
+  LoopbackMultiRegionServer,
+} from "./global-open-banking.mts";
 
 export interface ActionReceipt {
   readonly actionApiName: ActionApiName;
