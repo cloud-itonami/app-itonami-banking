@@ -123,3 +123,54 @@ describe("AWAI-4630 banking XS2A rails", () => {
     await assert.rejects(() => live.requestAccountInformation(IBAN_DE, { requestId: newRequestId() }), RailGateError);
   });
 });
+
+import { createDomainOsdkRuntime, computeValidationDigest } from "./runtime.mts";
+
+describe("AWAI-4630 review: runtime domain wiring + durable read source", () => {
+  function payload(extra: Record<string, unknown>): Record<string, unknown> {
+    const base: Record<string, unknown> = { entityId: `rt-${Math.random().toString(36).slice(2, 10)}`, egressPermitted: false, executionMode: "VALIDATE_ONLY", governanceStatus: "admitted", createdAt: "2026-12-21T00:00:00.000Z", ...extra };
+    base.validationDigest = computeValidationDigest(base);
+    return base;
+  }
+  it("VALIDATE_ONLY computes digest without pre-supply; EXECUTE requires it", () => {
+    const rt = createDomainOsdkRuntime();
+    const noDigest: Record<string, unknown> = { entityId: "discovery-1", iban: IBAN_DE, currencyCode: "EUR", balanceMinorUnits: 0, egressPermitted: false, executionMode: "VALIDATE_ONLY", governanceStatus: "admitted", createdAt: "2026-12-21T00:00:00.000Z" };
+    const dry = rt.executeAction("open-banking-account", "VALIDATE_ONLY", noDigest);
+    assert.equal(dry.ok, true);
+    assert.match(dry.receipt!.validationDigest, /^[0-9a-f]{64}$/);
+    assert.equal(rt.executeAction("open-banking-account", "VALIDATE_AND_EXECUTE", { ...noDigest, entityId: "discovery-2" }).ok, false);
+  });
+  it("rejects invalid IBAN/currency/float/unbalanced/bad status fail-closed", () => {
+    const rt = createDomainOsdkRuntime();
+    assert.equal(rt.executeAction("open-banking-account", "VALIDATE_ONLY", payload({ iban: "DE00370400440532013000", currencyCode: "EUR", balanceMinorUnits: 0 })).ok, false);
+    assert.equal(rt.executeAction("open-banking-account", "VALIDATE_ONLY", payload({ iban: IBAN_DE, currencyCode: "eur", balanceMinorUnits: 0 })).ok, false);
+    assert.equal(rt.executeAction("record-balanced-posting", "VALIDATE_ONLY", payload({ postingDirection: "debit", amountMinorUnits: 12.5, currencyCode: "EUR" })).ok, false);
+    assert.equal(rt.executeAction("record-balanced-posting", "VALIDATE_ONLY", payload({ entries: [{ accountId: "a", side: "debit", amountMinorUnits: 100, currency: "EUR" }, { accountId: "b", side: "credit", amountMinorUnits: 50, currency: "EUR" }] })).ok, false);
+    assert.equal(rt.executeAction("record-balanced-posting", "VALIDATE_ONLY", payload({ entries: [{ accountId: "a", side: "debit", amountMinorUnits: 100, currency: "EUR" }, { accountId: "b", side: "credit", amountMinorUnits: 100, currency: "EUR" }] })).ok, true);
+    assert.equal(rt.executeAction("initiate-open-banking-payment", "VALIDATE_ONLY", payload({ payerIban: IBAN_DE, payeeIban: IBAN_GB, amountMinorUnits: 100, currencyCode: "EUR", transactionStatus: "BOGUS" })).ok, false);
+    assert.equal(rt.executeAction("initiate-open-banking-payment", "VALIDATE_ONLY", payload({ payerIban: IBAN_DE, payeeIban: IBAN_GB, amountMinorUnits: 100, currencyCode: "EUR", transactionStatus: "ACSP" })).ok, true);
+    assert.equal(rt.executeAction("register-clearing-participant", "VALIDATE_ONLY", payload({ participantName: "X", participantStatus: "active", bicCode: "BAD" })).ok, false);
+  });
+  it("settle: double-settlement rejected", () => {
+    const rt = createDomainOsdkRuntime();
+    const create = payload({ entityId: "batch-rt-1", batchStatus: "settled", totalAmountMinorUnits: 0, settlementCurrency: "EUR" });
+    assert.equal(rt.executeAction("settle-clearing-batch", "VALIDATE_AND_EXECUTE", create).ok, true);
+    const again = payload({ entityId: "batch-rt-1", batchStatus: "settled", totalAmountMinorUnits: 0, settlementCurrency: "EUR" });
+    assert.equal(rt.executeAction("settle-clearing-batch", "VALIDATE_ONLY", again).ok, false);
+  });
+  it("reopen -> listObjects returns persisted records; duplicate PK rejected", () => {
+    const dir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "bank-rt-"));
+    const dbPath = join(dir, "rt.sqlite");
+    try {
+      const rt1 = createDomainOsdkRuntime({ dbPath });
+      const p1 = payload({ entityId: IBAN_DE, iban: IBAN_DE, currencyCode: "EUR", balanceMinorUnits: 0 });
+      assert.equal(rt1.executeAction("open-banking-account", "VALIDATE_AND_EXECUTE", p1).ok, true);
+      rt1.closeDurableStore();
+      const rt2 = createDomainOsdkRuntime({ dbPath });
+      assert.equal(rt2.listObjects("BankingAccount").length, 1);
+      assert.equal(rt2.listObjects("BankingAccount")[0].iban, IBAN_DE);
+      assert.equal(rt2.executeAction("open-banking-account", "VALIDATE_AND_EXECUTE", p1).ok, false);
+      rt2.closeDurableStore();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+});

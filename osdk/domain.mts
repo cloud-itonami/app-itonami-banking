@@ -40,6 +40,11 @@ export function assertValidIban(value: unknown, field = "iban"): string {
   return p.normalized;
 }
 
+// --- BIC (ISO 9362) helper for participant validation ---
+export function isValidBic(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(value);
+}
+
 // --- Integer minor units ONLY ---
 export function isValidCurrencyCode(value: unknown): value is string {
   return typeof value === "string" && /^[A-Z]{3}$/.test(value);
