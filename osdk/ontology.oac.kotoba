@@ -139,4 +139,22 @@
     (:authority :none-data-only)
     (:meaning "Creates an Open Banking account information request with egress posture enforcement per Green-Cross ADR-2608130100."))
 
+
+  (class :banking-core/RegionalOpenBankingProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :banking-core/entityId)
+    (:required [:banking-core/entityId :banking-core/profileId :banking-core/profileName :banking-core/countryIso3 :banking-core/versionShape :banking-core/consentShape :banking-core/paymentShape :banking-core/accountInformationShape :banking-core/verificationState])
+    (:invariant "Every RegionalOpenBankingProfile is structural; carriage of live data is requiresOwner=true and us-fdx-cfpb-1033 stays unverified-enforcement." )
+    (:meaning "Regional Open Banking standard profile covering Berlin Group XS2A, UK OBIE, Japan ZenginKyo, Australia CDR, Brazil Open Finance, India Account Aggregator, US FDX/CFPB 1033 and Singapore PayNow/FAST."))
+
+  (class :banking-core/NormalizedConsent
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :banking-core/entityId)
+    (:required [:banking-core/entityId :banking-core/consentId :banking-core/regionalProfileId :banking-core/consentStatus :banking-core/accountIds :banking-core/digest])
+    (:invariant "A NormalizedConsent stores consent identifiers and account identifiers only; raw credentials and access tokens are rejected fail-closed." )
+    (:meaning "Canonical consent record normalised from any of the eight regional consent shapes, with status PENDING, AUTHORISED, REJECTED or EXPIRED."))
 )
